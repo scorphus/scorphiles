@@ -1,20 +1,62 @@
-# the default sort keys switch the line mode to size or date alone
+# every sort key goes through sort-keep, which remembers the choice for the next start;
+# the default keys for size and date would also switch the line mode to size or date alone
+
 [[mgr.prepend_keymap]]
 on = [",", "m"]
-run = "sort mtime --reverse=no"
+run = "plugin sort-keep -- mtime"
 desc = "Sort by modified time"
 
 [[mgr.prepend_keymap]]
 on = [",", "M"]
-run = "sort mtime --reverse"
+run = "plugin sort-keep -- mtime --reverse"
 desc = "Sort by modified time (reverse)"
 
 [[mgr.prepend_keymap]]
+on = [",", "b"]
+run = "plugin sort-keep -- btime"
+desc = "Sort by birth time"
+
+[[mgr.prepend_keymap]]
+on = [",", "B"]
+run = "plugin sort-keep -- btime --reverse"
+desc = "Sort by birth time (reverse)"
+
+[[mgr.prepend_keymap]]
+on = [",", "e"]
+run = "plugin sort-keep -- extension"
+desc = "Sort by extension"
+
+[[mgr.prepend_keymap]]
+on = [",", "E"]
+run = "plugin sort-keep -- extension --reverse"
+desc = "Sort by extension (reverse)"
+
+[[mgr.prepend_keymap]]
+on = [",", "a"]
+run = "plugin sort-keep -- alphabetical"
+desc = "Sort by name, alphabetically"
+
+[[mgr.prepend_keymap]]
+on = [",", "A"]
+run = "plugin sort-keep -- alphabetical --reverse"
+desc = "Sort by name, alphabetically (reverse)"
+
+[[mgr.prepend_keymap]]
+on = [",", "n"]
+run = "plugin sort-keep -- natural"
+desc = "Sort by name, naturally"
+
+[[mgr.prepend_keymap]]
+on = [",", "N"]
+run = "plugin sort-keep -- natural --reverse"
+desc = "Sort by name, naturally (reverse)"
+
+[[mgr.prepend_keymap]]
 on = [",", "s"]
-run = "sort size --reverse=no"
+run = "plugin sort-keep -- size"
 desc = "Sort by size"
 
 [[mgr.prepend_keymap]]
 on = [",", "S"]
-run = "sort size --reverse"
+run = "plugin sort-keep -- size --reverse"
 desc = "Sort by size (reverse)"
