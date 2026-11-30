@@ -5,3 +5,11 @@ linemode = "size_and_mtime"
 [[plugin.prepend_previewers]]
 url = "*.md"
 run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"'
+
+[[plugin.prepend_preloaders]]
+url = "*.xcf"
+run = "magick"
+
+[[plugin.prepend_previewers]]
+url = "*.xcf"
+run = "magick"
