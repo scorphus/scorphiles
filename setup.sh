@@ -76,6 +76,17 @@ else
     [ -x "$THUMBS/target/release/tmux-thumbs" ] || run cargo build -q --release --manifest-path "$THUMBS/Cargo.toml" || exit 1
 fi
 
+echo "== npm"
+# what Homebrew does not have, installed with Homebrew's own npm so it lands in Homebrew's bin
+NPM_PACKAGES="@moona3k/excalidraw-export"
+NPM=$(brew --prefix)/bin/npm
+missing_npm() { for p in $NPM_PACKAGES; do "$NPM" ls -g --depth=0 "$p" >/dev/null 2>&1 || echo "  $p"; done; }
+if [ "$MODE" = --check ]; then
+    check "npm packages" "$(missing_npm)"
+else
+    for p in $(missing_npm); do run "$NPM" install -g "$p" || exit 1; done
+fi
+
 if [ "$MODE" != --check ]; then
     echo "== macOS preferences"
     run ./macos.sh || exit 1
