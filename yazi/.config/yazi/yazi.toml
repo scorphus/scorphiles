@@ -17,3 +17,7 @@ run = "magick"
 [[plugin.prepend_previewers]]
 url = "*.excalidraw"
 run = "excalidraw"
+
+[[plugin.prepend_previewers]]
+url = "*.gpx"
+run = "gpx"
