@@ -13,3 +13,7 @@ run = "magick"
 [[plugin.prepend_previewers]]
 url = "*.xcf"
 run = "magick"
+
+[[plugin.prepend_previewers]]
+url = "*.excalidraw"
+run = "excalidraw"
