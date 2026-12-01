@@ -38,11 +38,13 @@ local function z(width, left, top, right, bottom)
   return icon.line(width, { x = left, y = top }, { x = right, y = top }, { x = left, y = bottom }, { x = right, y = bottom })
 end
 
-iconOff = icon.image(15.8, {
-  icon.dot(6.3, 9.4, 6.2),
-  icon.cut(icon.dot(9.6, 6.6, 5.4)),
-  z(1.3, 8.4, 6, 10.8, 8.7),
-  z(1.5, 11.4, 0.9, 15, 4.6),
+-- as wide as iconOn, so the menu bar does not move on a click; the 15.8 wide moon sits in the middle
+local dx = (17.5 - 15.8) / 2
+iconOff = icon.image(17.5, {
+  icon.dot(6.3 + dx, 9.4, 6.2),
+  icon.cut(icon.dot(9.6 + dx, 6.6, 5.4)),
+  z(1.3, 8.4 + dx, 6, 10.8 + dx, 8.7),
+  z(1.5, 11.4 + dx, 0.9, 15 + dx, 4.6),
 })
 
 local module = {}
