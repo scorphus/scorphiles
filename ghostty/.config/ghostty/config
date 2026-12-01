@@ -53,6 +53,8 @@ keybind = ctrl+shift+digit_6=csi:27;7;54~
 keybind = ctrl+shift+digit_7=csi:27;7;55~
 keybind = ctrl+shift+digit_8=csi:27;7;56~
 keybind = ctrl+shift+digit_9=csi:27;7;57~
+# Claude Code pastes images on Ctrl+V only
+keybind = super+shift+v=text:\x16
 
 # Cmd+Opt+← and Cmd+Opt+K send Shift+↑, Cmd+Opt+→ and Cmd+Opt+J send Shift+↓,
 # which select the previous and next tmux window
