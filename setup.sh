@@ -23,7 +23,9 @@ if [ "$MODE" = --check ]; then
 else
     # newer brew refuses third-party taps until they are trusted
     for tap in $(sed -n 's/^tap "\(.*\)"/\1/p' Brewfile); do run brew trust "$tap" || exit 1; done
-    brew bundle check --file=Brewfile >/dev/null || run brew bundle --file=Brewfile || exit 1
+    # install what is missing only: no `brew update`, no upgrades
+    export HOMEBREW_NO_AUTO_UPDATE=1
+    brew bundle check --file=Brewfile --no-upgrade >/dev/null || run brew bundle --file=Brewfile --no-upgrade || exit 1
 fi
 
 echo "== links"
