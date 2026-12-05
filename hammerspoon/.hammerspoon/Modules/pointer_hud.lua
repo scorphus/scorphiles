@@ -1,5 +1,6 @@
 local hotkey = require "Modules/hotkey"
 
+local FPS = 20
 local STILL_SECONDS = 0.05
 local FADE_SECONDS = 0.2
 
@@ -94,11 +95,9 @@ local function hud()
   local headingText = text(-20, -110, 40, "000")
   local timeText = text(-20, 84, 40, os.date("%H:%M"))
 
-  local lastTapes, lastText = 0, 0
+  local lastText = 0
   local function update(canvas, p, speed)
     local now = hs.timer.secondsSinceEpoch()
-    if now - lastTapes < 0.03 then return end
-    lastTapes = now
     local screen = hs.mouse.getCurrentScreen():fullFrame()
     local altitude = screen.y + screen.h - p.y
     local heading = (p.x - screen.x) / screen.w * 360
@@ -130,10 +129,14 @@ M.still = hs.timer.delayed.new(STILL_SECONDS, function() M.canvas:hide(FADE_SECO
 local last, speed = nil, 0
 
 local function follow()
+  local now = hs.timer.secondsSinceEpoch()
+  if last and now - last.t < 1 / FPS then
+    M.still:start()
+    return
+  end
   local p = hs.mouse.absolutePosition()
   M.canvas:topLeft({ x = p.x - size.w / 2, y = p.y - size.h / 2 })
-  local now = hs.timer.secondsSinceEpoch()
-  if last and now > last.t then
+  if last then
     local d = math.sqrt((p.x - last.x) ^ 2 + (p.y - last.y) ^ 2)
     speed = speed * 0.8 + d / (now - last.t) * 0.2
   end
