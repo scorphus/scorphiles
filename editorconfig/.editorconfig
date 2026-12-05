@@ -17,7 +17,7 @@ charset = utf-8
 indent_style = space
 indent_size = 4
 
-[{Makefile,*.go}]
+[{Makefile,*.go,*.roc}]
 indent_style = tab
 
 [*.{css,ex,exs,fish,heex,lua,js,json,php,rb,rkt,yml,yaml}]
