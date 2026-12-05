@@ -18,9 +18,8 @@ pane="${TMUX_PANE:-}"
 [ -z "$pane" ] && [ -n "$tmuxloc" ] && pane=${tmuxloc##*.}
 if [ -n "$pane" ]; then
     win=$(tmux display-message -p -t "$pane" '#{window_id}' 2>/dev/null)
-    # a bell flags the window (the tmux window formats paint it red) until it is visited
-    ptty=$(tmux display-message -p -t "$pane" '#{pane_tty}' 2>/dev/null)
-    [ -n "$ptty" ] && [ -w "$ptty" ] && printf '\a' > "$ptty"
+    # @alert paints the window red until it is visited; a bell would also make Ghostty bounce its Dock icon
+    [ -n "$win" ] && [ "$(tmux display-message -p -t "$win" '#{window_active}')" != 1 ] && tmux set-option -w -t "$win" @alert 1
     # @flash makes the window formats blink the window's capsule
     [ -n "$win" ] && (
         for i in 1 2 3 4 5; do
