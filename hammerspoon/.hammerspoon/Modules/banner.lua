@@ -6,7 +6,7 @@ local pad, gap = 18, 8
 
 local function layout()
   local f = hs.screen.mainScreen():frame()
-  local y = f.y + f.h / 2
+  local y = f.y + f.h / 4
   for _, c in ipairs(active) do
     local s = c:size()
     c:topLeft({ x = f.x + (f.w - s.w) / 2, y = y })
@@ -14,7 +14,7 @@ local function layout()
   end
 end
 
--- like hs.alert.show, but in the upper third of the screen, and several banners stack instead of covering each other
+-- like hs.alert.show, but in the middle of the screen's upper half, and several banners stack instead of covering each other
 function banner(text, seconds)
   local t = hs.drawing.getTextDrawingSize(text, { size = style.font.size })
   local w, h = t.w + 2 * pad, t.h + pad
