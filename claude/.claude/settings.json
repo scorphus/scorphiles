@@ -181,7 +181,7 @@
   "skipWorkflowUsageWarning": true,
   "switchModelsOnFlag": false,
   "preferredNotifChannel": "notifications_disabled",
-  "agentPushNotifEnabled": true,
+  "agentPushNotifEnabled": false,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
     "environment": [
