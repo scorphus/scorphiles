@@ -25,8 +25,10 @@
   },
   "auto_update": false,
   "agent": {
+    "threads_sidebar": {
+      "position": "right"
+    },
     "dock": "right",
-    "sidebar_side": "right",
     "terminal_init_command": "",
     "default_profile": "write",
     "default_model": {
@@ -41,11 +43,10 @@
     "metrics": false
   },
   "markdown_preview": {
+    "font_size": 16,
     "max_width": 3582.0
     // "limit_content_width": false
   },
-
-  "markdown_preview_font_size": 16,
   "buffer_font_size": 13.0,
   "buffer_font_family": "RobotoMono Nerd Font Mono",
   // "buffer_font_family": "JetBrainsMono Nerd Font Mono",
