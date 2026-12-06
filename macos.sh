@@ -113,3 +113,5 @@ while read -r domain key; do
 done <<<"$NESTED"
 
 killall Dock Finder
+
+echo "Menu bar spacing: Apple's items change after 'killall ControlCenter SystemUIServer', every other app's after it is relaunched; logging out and back in covers all of them."
