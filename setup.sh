@@ -91,7 +91,8 @@ fi
 
 if [ "$MODE" != --check ]; then
     echo "== macOS preferences"
-    run ./macos.sh || exit 1
+    read -r -p "Apply macos.sh (asks for the sudo password)? [y/N] " answer
+    if [ "${answer:-}" = y ]; then run ./macos.sh || exit 1; fi
 fi
 
 if [ "$MODE" = --check ]; then
