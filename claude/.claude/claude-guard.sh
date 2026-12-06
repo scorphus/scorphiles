@@ -51,7 +51,9 @@ fi
 # for this minute, anywhere in it. A push combined with other commands still asks.
 if printf '%s\n' "$cmd" | /usr/bin/grep -qE '\bgit(\s+(-[cC]|--git-dir|--work-tree|--namespace|--attr-source|--config-env)\s+("[^"]*"|'"'"'[^'"'"']*'"'"'|\S+)|\s+-[^[:space:]]+)*\s+push\b'; then
     transcript=$(jq -r '.transcript_path // ""' <<<"$input")
-    said=$(jq -c 'select(.type == "user" and (.isMeta | not)) | .message.content
+    said=$(jq -c 'if .type == "user" and (.isMeta | not) then .message.content
+        elif .type == "attachment" and .attachment.type == "queued_command" and .attachment.origin.kind == "human" then .attachment.prompt
+        else empty end
         | if type == "string" then . else map(select(.type == "text") | .text) | join("\n") end
         | select(length > 0)' "$transcript" 2>/dev/null | tail -1 | jq -r .)
     hash=$(printf '%s\n' "$said" | /usr/bin/grep -oE '\bA:[[:space:]]*[0-9a-f]{32}\b' | head -1 | /usr/bin/grep -oE '[0-9a-f]{32}')
