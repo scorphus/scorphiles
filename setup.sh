@@ -12,7 +12,7 @@ FAILED=0
 check() { if [ -z "$2" ]; then echo $'\e[32m✓\e[0m' "$1"; else echo $'\e[31m✗\e[0m' "$1"; echo "$2"; FAILED=1; fi; }
 
 # stow packages; each folder mirrors its files' place under ~
-PACKAGES="bin claude editorconfig fish ghostty git hammerspoon htop omf peco psql ruff tmux top vim yazi zed"
+PACKAGES="bat bin claude editorconfig fish ghostty git hammerspoon htop omf peco psql ruff tmux top vim yazi zed"
 # created as real folders first, so stow links what is inside them, never the folder itself
 REAL_DIRS="$HOME/.config $HOME/.config/fish $HOME/.config/fish/conf.d $HOME/.config/zed $HOME/.claude"
 STOW="stow --ignore=TODO\.md -t $HOME"
@@ -43,6 +43,15 @@ for p in $PACKAGES; do
         run $STOW --restow "$p" || exit 1
     fi
 done
+
+echo "== bat"
+# bat reads syntaxes from its cache only, so a new or changed syntax file needs a rebuild
+stale_bat() { [ -z "$(find bat/.config/bat -type f -newer "$(bat --cache-dir)/syntaxes.bin" 2>&1)" ] || echo "  cache older than a syntax file"; }
+if [ "$MODE" = --check ]; then
+    check "bat cache" "$(stale_bat)"
+else
+    [ -z "$(stale_bat)" ] || run bat cache --build || exit 1
+fi
 
 echo "== omf"
 OMF=$HOME/.local/share/omf

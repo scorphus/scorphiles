@@ -1,0 +1,506 @@
+%YAML 1.2
+---
+# Converted from
+# https://github.com/roc-lang/roc-vscode/blob/bb0f526dcb5cc5d84ca9e334cc56bfebcced83f5/syntaxes/roc.tmLanguage.json
+#
+# MIT License
+#
+# Copyright © 2019 Richard Feldman and subsequent Roc authors <roc-lang.org/authors>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+name: Roc
+file_extensions:
+  - roc
+scope: source.roc
+
+contexts:
+  main:
+    - include: shebang
+    - include: comments
+    - include: import
+    - include: exposes-list
+    - include: requires
+    - include: type-declaration
+    - include: annotation
+    - include: function-definition
+    - include: lambda
+    - include: strings
+    - include: keywords
+    - include: tuple-access
+    - include: numbers
+    - include: field-access
+    - include: types-and-tags
+    - include: identifiers
+    - include: operators
+    - include: punctuation
+
+  shebang:
+    - match: '\A#!.*$'
+      scope: comment.line.shebang.roc
+
+  doc-comment:
+    - match: '^\s*(##)(?=\s|$)'
+      captures:
+        1: punctuation.definition.comment.roc
+      push: doc-comment-body
+
+  doc-comment-body:
+    - meta_scope: comment.block.documentation.roc
+    - match: '^(?!\s*##(?=\s|$))'
+      pop: true
+    - match: '^\s*(##)(?=\s|$)'
+      captures:
+        1: punctuation.definition.comment.roc
+    - match: '\s*(```+)\s*(roc)\s*$'
+      captures:
+        1: punctuation.definition.markdown.roc
+        2: fenced_code.block.language.roc
+      push: [doc-comment-roc-end, doc-comment-roc]
+      with_prototype:
+        - match: '^(?!\s*##(?=\s|$))'
+          pop: true
+        - match: '(?=\s*```+\s*$)'
+          pop: true
+        - match: '^\s*(##)(?=\s|$)'
+          captures:
+            1: punctuation.definition.comment.roc
+    - match: '\s*(```+)[^`]*$'
+      captures:
+        1: punctuation.definition.markdown.roc
+      push:
+        - meta_scope: markup.raw.block.roc
+        - match: '^(?!\s*##(?=\s|$))'
+          pop: true
+        - match: '^\s*(##)(?=\s|$)'
+          captures:
+            1: punctuation.definition.comment.roc
+        - match: '\s*(```+)\s*$'
+          captures:
+            1: punctuation.definition.markdown.roc
+          pop: true
+    - match: '`[^`]+`'
+      scope: markup.inline.raw.roc
+
+  doc-comment-roc:
+    - meta_content_scope: meta.embedded.block.roc
+    - include: main
+
+  doc-comment-roc-end:
+    - match: '\s*(```+)\s*$'
+      captures:
+        1: punctuation.definition.markdown.roc
+      pop: true
+    - match: '^(?!\s*##(?=\s|$))'
+      pop: true
+
+  comment:
+    - match: '(#).*$'
+      scope: comment.line.number-sign.roc
+      captures:
+        1: punctuation.definition.comment.roc
+
+  comments:
+    - include: doc-comment
+    - include: comment
+
+  import:
+    - match: '^\s*(import)\b'
+      captures:
+        1: keyword.control.import.roc
+      push:
+        - meta_scope: meta.import.roc
+        - match: '$'
+          pop: true
+        - include: comment
+        - include: string-double
+        - match: '\b(as|exposing)\b(?![!$])'
+          scope: keyword.control.import.roc
+        - match: ':'
+          scope: punctuation.separator.annotation.roc
+          push:
+            - match: '(?=\s*(?:#|$))'
+              pop: true
+            - include: type-expression
+        - match: '\b[A-Z][A-Za-z0-9_]*\b'
+          scope: entity.name.type.module.roc
+        - match: '\b[a-z_][A-Za-z0-9_]*(?=\.)'
+          scope: entity.name.namespace.roc
+        - match: '\b[a-z_][A-Za-z0-9_]*!?'
+          scope: variable.other.roc
+        - match: '\.\.'
+          scope: keyword.operator.spread.roc
+        - include: punctuation
+
+  exposes-list:
+    - match: '\b(module|package|exposes|app)\s*(\[)'
+      captures:
+        1: keyword.other.header.roc
+        2: punctuation.section.brackets.begin.roc
+      push:
+        - match: '(\])'
+          captures:
+            1: punctuation.section.brackets.end.roc
+          pop: true
+        - include: comment
+        - match: '\b[A-Z][A-Za-z0-9_]*\b'
+          scope: entity.name.type.roc
+        - match: '\b[a-z_][A-Za-z0-9_]*!?'
+          scope: variable.other.roc
+        - match: '\.\.'
+          scope: keyword.operator.spread.roc
+        - include: punctuation
+
+  requires:
+    # A platform's `requires {} { main! : Str => Str }`: everything up to the end of the line is types.
+    - match: '\b(requires)\b'
+      captures:
+        1: keyword.other.header.roc
+      push:
+        - match: '$'
+          pop: true
+        - include: type-expression
+
+  type-declaration:
+    - match: '^\s*([A-Z][A-Za-z0-9_]*)(?=(?:\([^)]*\))?\s*(?::=|::|:)(?![:=]))'
+      captures:
+        1: entity.name.type.roc
+      push:
+        - meta_scope: meta.type.declaration.roc
+        - match: '\('
+          scope: punctuation.section.parens.begin.roc
+          push:
+            - match: '\)'
+              scope: punctuation.section.parens.end.roc
+              pop: true
+            - match: '\b[a-z_][A-Za-z0-9_]*\b'
+              scope: entity.name.type.parameter.roc
+            - include: punctuation
+        - match: ':=|::|:'
+          scope: keyword.operator.type.definition.roc
+          set:
+            - meta_scope: meta.type.declaration.roc
+            - match: '(?=\.\{)|$'
+              pop: true
+            - include: type-expression
+
+  annotation:
+    - match: '^\s*([a-z_][A-Za-z0-9_]*!?)\s+(:)(?![:=])(?=.*(?:->|=>))'
+      captures:
+        1: entity.name.function.roc
+        2: punctuation.separator.annotation.roc
+      push:
+        - meta_scope: meta.annotation.function.roc
+        - match: '$'
+          pop: true
+        - include: type-expression
+    - match: '^\s*([a-z_][A-Za-z0-9_]*!?)\s+(:)(?![:=])'
+      captures:
+        1: variable.other.definition.roc
+        2: punctuation.separator.annotation.roc
+      push:
+        - meta_scope: meta.annotation.roc
+        - match: '$'
+          pop: true
+        - include: type-expression
+
+  type-expression:
+    - include: comment
+    - match: '\b(where|implements)\b(?![!$])'
+      scope: keyword.other.where.roc
+    - match: '(?<!\bwhere\s)(\[)'
+      captures:
+        1: punctuation.section.brackets.begin.roc
+      push:
+        - meta_scope: meta.type.tag-union.roc
+        - match: '(\])'
+          captures:
+            1: punctuation.section.brackets.end.roc
+          pop: true
+        - include: comment
+        - include: type-parens
+        - match: '(\.\.)([a-z_][A-Za-z0-9_]*)?'
+          captures:
+            1: keyword.operator.spread.roc
+            2: entity.name.type.parameter.roc
+        - match: '\b[A-Z][A-Za-z0-9_]*\b'
+          scope: constant.other.tag.roc
+        - include: punctuation
+    - include: type-parens
+    - match: '(\{)'
+      captures:
+        1: punctuation.section.braces.begin.roc
+      push:
+        - meta_scope: meta.type.record.roc
+        - match: '(\})'
+          captures:
+            1: punctuation.section.braces.end.roc
+          pop: true
+        - include: comment
+        - match: '\b([a-z_][A-Za-z0-9_]*!?)\s*(\?:|:)(?![:=])'
+          captures:
+            1: variable.other.property.roc
+            2: punctuation.separator.annotation.roc
+        - match: '\?\?'
+          scope: keyword.operator.default.roc
+        - include: type-expression
+        - include: strings
+        - include: numbers
+        - include: tags
+    - match: '(\.)([a-z_][A-Za-z0-9_]*!?)'
+      captures:
+        1: punctuation.accessor.roc
+        2: variable.other.property.roc
+    - match: '\b[A-Z][A-Za-z0-9_]*\b'
+      scope: entity.name.type.roc
+    - match: '\b_\b'
+      scope: variable.language.wildcard.roc
+    - match: '\b[a-z_][A-Za-z0-9_]*\b'
+      scope: entity.name.type.parameter.roc
+    - match: '->|=>'
+      scope: keyword.operator.arrow.roc
+    - match: '\.\.'
+      scope: keyword.operator.spread.roc
+    - match: ':'
+      scope: punctuation.separator.annotation.roc
+    - include: punctuation
+
+  type-parens:
+    - match: '(\()'
+      captures:
+        1: punctuation.section.parens.begin.roc
+      push:
+        - match: '(\))'
+          captures:
+            1: punctuation.section.parens.end.roc
+          pop: true
+        - include: type-expression
+
+  function-definition:
+    - match: '^\s*([a-z_][A-Za-z0-9_]*!?)\s*(=)(?![=>])(?=\s*\|)'
+      captures:
+        1: entity.name.function.roc
+        2: keyword.operator.assignment.roc
+
+  lambda:
+    - match: '(?:(?<=[=(,\[{?>:])|^)\s*(\|)(?!>)(?=[^|\n]*\|)'
+      captures:
+        1: punctuation.definition.parameters.begin.roc
+      push:
+        - meta_scope: meta.function.parameters.roc
+        - match: '(\|)'
+          captures:
+            1: punctuation.definition.parameters.end.roc
+          pop: true
+        - include: comment
+        - include: strings
+        - include: numbers
+        - match: '\bas\b'
+          scope: keyword.control.as.roc
+        - match: '\b([a-z_][A-Za-z0-9_]*)\s*(:)'
+          captures:
+            1: variable.other.property.roc
+            2: punctuation.separator.key-value.roc
+        - match: '\b_\b'
+          scope: variable.language.wildcard.roc
+        - match: '\b_[A-Za-z0-9_]+\b'
+          scope: variable.other.unused.roc
+        - match: '\b[a-z_][A-Za-z0-9_]*!?'
+          scope: variable.parameter.roc
+        - include: types-and-tags
+        - match: '\.\.'
+          scope: keyword.operator.spread.roc
+        - include: punctuation
+
+  strings:
+    - include: string-multiline
+    - include: string-double
+    - include: char
+
+  escape:
+    - match: '\\(?:[nrt\"''\\$]|u\([0-9A-Fa-f]{1,6}\))'
+      scope: constant.character.escape.roc
+    - match: '\\.'
+      scope: invalid.illegal.escape.roc
+
+  interpolation:
+    - match: '(\$\{)'
+      captures:
+        1: punctuation.section.interpolation.begin.roc
+      push:
+        - meta_scope: meta.interpolation.roc
+        - meta_content_scope: source.roc.embedded
+        - match: '(\})'
+          captures:
+            1: punctuation.section.interpolation.end.roc
+          pop: true
+        - match: '\{'
+          scope: punctuation.section.braces.roc
+          push:
+            - match: '\}'
+              scope: punctuation.section.braces.roc
+              pop: true
+            - include: main
+        - include: main
+
+  string-double:
+    - match: '\"'
+      scope: punctuation.definition.string.begin.roc
+      push:
+        - meta_scope: string.quoted.double.roc
+        - match: '(\")|$'
+          captures:
+            1: punctuation.definition.string.end.roc
+          pop: true
+        - include: escape
+        - include: interpolation
+
+  string-multiline:
+    - match: '\\\\'
+      scope: punctuation.definition.string.begin.roc
+      push:
+        - meta_scope: string.quoted.other.multiline.roc
+        - match: '$'
+          pop: true
+        - include: escape
+        - include: interpolation
+
+  char:
+    - match: '('')(?:[^''\\]|(\\(?:[nrt\"''\\$]|u\([0-9A-Fa-f]{1,6}\))))('')'
+      scope: string.quoted.single.roc
+      captures:
+        1: punctuation.definition.string.begin.roc
+        2: constant.character.escape.roc
+        3: punctuation.definition.string.end.roc
+
+  keywords:
+    - match: '\bfor!'
+      scope: keyword.control.loop.roc
+    - match: '\b(if|else|match|for|in|while|break|return)\b(?![!$])'
+      scope: keyword.control.roc
+    - match: '\b(crash|dbg|expect)\b(?![!$])'
+      scope: keyword.other.roc
+    - match: '\bvar\b(?![!$])'
+      scope: storage.modifier.roc
+    - match: '\b(and|or)\b(?![!$])'
+      scope: keyword.operator.word.roc
+    - match: '\b(import|exposing)\b(?![!$])'
+      scope: keyword.control.import.roc
+    - match: '\bas\b(?![!$])'
+      scope: keyword.control.as.roc
+    - match: '\b(app|module|package|packages|platform|hosted|interface|exposes|imports|provides|requires|generates|targets|with|has)\b(?![!$])'
+      scope: keyword.other.header.roc
+    - match: '\b(where|implements)\b(?![!$])'
+      scope: keyword.other.where.roc
+
+  numbers:
+    - match: '(?<![\w$])(0[xX][0-9A-Fa-f_]+|0[oO][0-7_]+|0[bB][01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][-+]?\d[\d_]*)?)(?:(\.)([A-Z][A-Za-z0-9_]*)|(u8|u16|u32|u64|u128|i8|i16|i32|i64|i128|f32|f64|dec)\b)?'
+      captures:
+        1: constant.numeric.roc
+        2: punctuation.accessor.roc
+        3: storage.type.numeric.roc
+        4: storage.type.numeric.roc
+
+  tuple-access:
+    - match: '(?<=[A-Za-z0-9_!)\]}])(\.)(\d+)\b'
+      captures:
+        1: punctuation.accessor.roc
+        2: variable.other.property.index.roc
+
+  field-access:
+    - match: '(\.\??)([a-z_][A-Za-z0-9_]*!?)(?=\()'
+      captures:
+        1: punctuation.accessor.roc
+        2: entity.name.function.method.roc
+    - match: '(\.\??)([a-z_][A-Za-z0-9_]*!?)'
+      captures:
+        1: punctuation.accessor.roc
+        2: variable.other.property.roc
+
+  types-and-tags:
+    # A qualifier such as `Str.` or `Bool.`, or a record builder suffix such as `}.Builder`. `Bool.True` ends in a tag.
+    - match: '(?:(?<=\.)|\b)([A-Z][A-Za-z0-9_]*)(?=\.)|(?<=[)}\]]\.)([A-Z][A-Za-z0-9_]*)\b'
+      captures:
+        1: entity.name.type.roc
+        2: entity.name.type.roc
+    - include: tags
+
+  tags:
+    - match: '\b[A-Z][A-Za-z0-9_]*\b'
+      scope: constant.other.tag.roc
+
+  identifiers:
+    - match: '\b([a-z_][A-Za-z0-9_]*!?)(?=\()'
+      captures:
+        1: entity.name.function.call.roc
+    - match: '\$[A-Za-z_][A-Za-z0-9_]*'
+      scope: variable.other.mutable.roc
+    - match: '\b_\b'
+      scope: variable.language.wildcard.roc
+    - match: '\b_[A-Za-z0-9_]+!?'
+      scope: variable.other.unused.roc
+    - match: '\b([a-z_][A-Za-z0-9_]*!?)(:)(?![:=])'
+      captures:
+        1: variable.other.property.roc
+        2: punctuation.separator.key-value.roc
+    - match: '\b[a-z_][A-Za-z0-9_]*!?'
+      scope: variable.other.roc
+
+  operators:
+    - match: '\|>'
+      scope: keyword.operator.pipe.roc
+    - match: '->|=>|<-'
+      scope: keyword.operator.arrow.roc
+    - match: '\?\?'
+      scope: keyword.operator.default.roc
+    - match: '\?'
+      scope: keyword.operator.try.roc
+    - match: ':=|::'
+      scope: keyword.operator.type.definition.roc
+    - match: '==|!=|<=|>=|<|>'
+      scope: keyword.operator.comparison.roc
+    - match: '\.\.<|\.\.='
+      scope: keyword.operator.range.roc
+    - match: '\.\.\.'
+      scope: keyword.other.ellipsis.roc
+    - match: '\.\.'
+      scope: keyword.operator.spread.roc
+    - match: '//|[+\-*/%^]'
+      scope: keyword.operator.arithmetic.roc
+    - match: '='
+      scope: keyword.operator.assignment.roc
+    - match: '!'
+      scope: keyword.operator.logical.roc
+    - match: '\|'
+      scope: keyword.operator.alternative.roc
+    - match: '&|\\'
+      scope: keyword.operator.roc
+    - match: ':'
+      scope: punctuation.separator.annotation.roc
+
+  punctuation:
+    - match: ','
+      scope: punctuation.separator.comma.roc
+    - match: '[{}]'
+      scope: punctuation.section.braces.roc
+    - match: '[\[\]]'
+      scope: punctuation.section.brackets.roc
+    - match: '[()]'
+      scope: punctuation.section.parens.roc
+    - match: '\.'
+      scope: punctuation.accessor.roc
